@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminDashboard from './Pages/AdminDashboard'
 import AdminLoginPage from './Pages/AdminLoginPage'
+import ItemDetails from './Pages/ItemDetails'
 import LandingPage from './Pages/LandingPage'
 import LoginPage from './Pages/LoginPage'
 import SignupPage from './Pages/SignupPage'
@@ -21,6 +22,14 @@ function App() {
         element={(
           <ProtectedRoute>
             <UserDashboard />
+          </ProtectedRoute>
+        )}
+      />
+      <Route
+        path="/items/:id"
+        element={(
+          <ProtectedRoute>
+            <ItemDetails />
           </ProtectedRoute>
         )}
       />

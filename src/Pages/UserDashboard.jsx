@@ -59,25 +59,32 @@ function RentalCard({ rental, onBook }) {
   const photo = rental.photos?.[0]
   return (
     <article className="glass-card" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column', borderRadius: '24px' }}>
-      <div style={{ height: 180, background: 'rgba(8,13,30,0.9)', position: 'relative', overflow: 'hidden' }}>
+      <Link to={`/items/${rental._id}`} style={{ height: 180, background: 'rgba(8,13,30,0.9)', position: 'relative', overflow: 'hidden', display: 'block' }}>
         {photo ? (
           <img src={photoUrl(photo)} alt={rental.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--subtle)', fontSize: '0.8rem' }}>No photo</div>
         )}
         <span style={{ position: 'absolute', top: 10, right: 10, fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', background: 'rgba(99,102,241,0.85)', borderRadius: '10px', padding: '0.2rem 0.55rem', color: '#fff' }}>{rental.category}</span>
-      </div>
+      </Link>
       <div style={{ padding: '1rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <h3 style={{ fontWeight: 700, color: '#fff', fontSize: '0.95rem' }}>{rental.title}</h3>
+        <Link to={`/items/${rental._id}`} style={{ width: 'fit-content' }}>
+          <h3 style={{ fontWeight: 700, color: '#fff', fontSize: '0.95rem' }}>{rental.title}</h3>
+        </Link>
         <p style={{ marginTop: '0.375rem', fontSize: '0.8rem', color: 'var(--muted)', flex: 1 }}>{rental.description?.slice(0, 80) || ''}{rental.description?.length > 80 ? '…' : ''}</p>
-        <div style={{ marginTop: '0.875rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+        <div style={{ marginTop: '0.875rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
           <div>
             <p style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff' }}>₹{rental.pricePerDay}<span style={{ fontSize: '0.72rem', fontWeight: 500, color: 'var(--muted)' }}>/day</span></p>
             <p style={{ fontSize: '0.72rem', color: 'var(--subtle)' }}>{rental.owner?.name || 'Campus user'}</p>
           </div>
-          <button type="button" onClick={() => onBook(rental)} className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>
-            Request
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem', marginLeft: 'auto' }}>
+            <Link to={`/items/${rental._id}`} className="btn-secondary" style={{ padding: '0.5rem 0.9rem', fontSize: '0.78rem', fontWeight: 700 }}>
+              Details
+            </Link>
+            <button type="button" onClick={() => onBook(rental)} className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.78rem', fontWeight: 700, color: '#fff' }}>
+              Request
+            </button>
+          </div>
         </div>
       </div>
     </article>

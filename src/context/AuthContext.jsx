@@ -58,6 +58,12 @@ export function AuthProvider({ children }) {
       persistToken(data.token)
       return data
     },
+    forgotPassword(payload) {
+      return api.post('/auth/forgot-password', payload)
+    },
+    resetPassword(payload) {
+      return api.post('/auth/reset-password', payload)
+    },
     async verifyOtp(payload) {
       const data = await api.post('/auth/verify-otp', payload)
       setUser(data.user)

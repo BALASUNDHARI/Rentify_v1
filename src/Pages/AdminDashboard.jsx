@@ -15,6 +15,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
+import NotificationBell from '../components/NotificationBell'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
@@ -147,6 +148,7 @@ export default function AdminDashboard() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <NotificationBell />
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <div className="avatar-badge" style={{ background: 'linear-gradient(135deg,#f43f5e,#d946ef)' }}>{adminInitials}</div>
               <div style={{ lineHeight: 1.2 }}>

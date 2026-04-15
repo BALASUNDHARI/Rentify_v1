@@ -1,5 +1,7 @@
 const Booking = require('../models/Booking')
 const Rental = require('../models/Rental')
+const { sendBookingRequestEmail, sendBookingStatusEmail } = require('../utils/email')
+const { createNotification } = require('./notificationController')
 
 /* ─────────────────────────────────────────────
    POST /api/bookings
@@ -32,6 +34,18 @@ async function createBooking(req, res) {
       { path: 'rental', select: 'title category photos pricePerDay' },
       { path: 'owner', select: 'name email' },
     ])
+    
+    // Notify owner about the new request via email
+    await sendBookingRequestEmail(populated.owner, req.user, populated.rental, { fromDate, toDate }).catch(err => console.error(err))
+
+    // Notify owner via in-app notification
+    createNotification({
+      recipient: populated.owner._id,
+      type: 'booking_update',
+      message: `${req.user.name} requested to rent "${populated.rental.title}".`,
+      link: `/dashboard?chat=${booking._id}`
+    })
+
     return res.status(201).json({ booking: populated })
   } catch {
     return res.status(500).json({ message: 'Unable to create booking request.' })
@@ -90,6 +104,24 @@ async function updateBookingStatus(req, res) {
     } else if (status === 'returned' || status === 'cancelled') {
       await Rental.findByIdAndUpdate(booking.rental, { isAvailable: true, status: 'active' })
     }
+
+    // Fetch details to send notification email to renter
+    const populatedBooking = await Booking.findById(booking._id)
+      .populate('renter', 'name email')
+      .populate('owner', 'name email')
+      .populate('rental', 'title');
+    
+    await sendBookingStatusEmail(populatedBooking.renter, populatedBooking.owner, populatedBooking.rental, status).catch(err => console.error(err));
+
+    // Notify via in-app
+    createNotification({
+      recipient: isOwner ? populatedBooking.renter._id : populatedBooking.owner._id,
+      type: 'booking_update',
+      message: isOwner
+        ? `Your rental request for "${populatedBooking.rental.title}" is now ${status}.`
+        : `The rental for "${populatedBooking.rental.title}" was marked as ${status} by the renter.`,
+      link: `/dashboard?chat=${booking._id}`
+    })
 
     return res.json({ booking })
   } catch {

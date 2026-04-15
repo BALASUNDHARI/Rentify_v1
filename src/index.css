@@ -429,12 +429,18 @@ textarea.input-plain { padding: 0.75rem 0; resize: none; }
   to   { left: 190%; }
 }
 
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(0); }
+}
+
 .float-anim  { animation: float 4s ease-in-out infinite; }
 .pulse-glow  { animation: pulseGlow 4s ease-in-out infinite; }
 .fade-in-up-1 { animation: fadeInUp 0.65s 0.06s both; }
 .fade-in-up-2 { animation: fadeInUp 0.65s 0.16s both; }
 .fade-in-up-3 { animation: fadeInUp 0.65s 0.26s both; }
 .fade-in-up-4 { animation: fadeInUp 0.65s 0.36s both; }
+.slide-in-right { animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 
 /* ─────────────────────────────────────────────
    SHINE EFFECT
@@ -500,4 +506,24 @@ textarea.input-plain { padding: 0.75rem 0; resize: none; }
 @media (max-width: 640px) {
   .hero-title { letter-spacing: -0.03em; }
   .shine-effect::after { width: 70%; }
+  
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.15rem !important;
+    gap: 1rem;
+  }
+  .topbar > div { width: 100%; display: flex; justify-content: space-between; }
+  
+  .dashboard-card, .info-card {
+    padding: 1.15rem !important;
+  }
+  
+  .page-wrap {
+    padding-inline: 1rem !important;
+  }
+  
+  .stat-grid, .auth-grid, .hero-grid {
+    grid-template-columns: 1fr;
+  }
 }

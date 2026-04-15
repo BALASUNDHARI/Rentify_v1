@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   BadgeCheck, BookOpen, ChevronRight, Clock, Home, LogOut, PackageCheck,
-  PlusCircle, Search, User as UserIcon, X, Upload, Trash2
+  PlusCircle, Search, User as UserIcon, X, Upload, Trash2, MessageCircle
 } from 'lucide-react'
+import NotificationBell from '../components/NotificationBell'
+import ChatModal from '../components/ChatModal'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
@@ -429,6 +431,9 @@ function HistoryTab() {
   const [data, setData] = useState({ asRenter: [], asOwner: [] })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [activeChat, setActiveChat] = useState(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const chatParam = searchParams.get('chat')
 
   useEffect(() => {
     (async () => {
@@ -437,6 +442,31 @@ function HistoryTab() {
       finally { setLoading(false) }
     })()
   }, [])
+
+  useEffect(() => {
+    if (chatParam && !loading) {
+      let b = data.asRenter.find(x => x._id === chatParam)
+      if (b) {
+        setActiveChat({ ...b, isOwnerView: false })
+      } else {
+        b = data.asOwner.find(x => x._id === chatParam)
+        if (b) setActiveChat({ ...b, isOwnerView: true })
+      }
+    }
+  }, [chatParam, data, loading])
+
+  async function handleStatusUpdate(bookingId, status) {
+    try {
+      setLoading(true)
+      await api.patch(`/bookings/${bookingId}/status`, { status })
+      const d = await api.get('/bookings/mine')
+      setData(d)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const statusColor = { pending: '#fbbf24', active: '#6ee7b7', returned: '#a5b4fc', cancelled: '#fca5a5' }
 
@@ -453,7 +483,22 @@ function HistoryTab() {
           <p style={{ fontSize: '0.78rem', color: 'var(--muted)', marginTop: '2px' }}>{side === 'renter' ? `Owner: ${person?.name}` : `Renter: ${person?.name}`} · ₹{b.rental?.pricePerDay}/day</p>
           <p style={{ fontSize: '0.75rem', color: 'var(--subtle)', marginTop: '2px' }}>{new Date(b.fromDate).toLocaleDateString()} – {new Date(b.toDate).toLocaleDateString()}</p>
         </div>
-        <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', padding: '0.2rem 0.6rem', borderRadius: '10px', background: `${statusColor[b.status]}20`, color: statusColor[b.status], border: `1px solid ${statusColor[b.status]}40` }}>{b.status}</span>
+        
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {side === 'owner' && b.status === 'pending' && (
+            <>
+              <button disabled={loading} type="button" onClick={() => handleStatusUpdate(b._id, 'active')} style={{ padding: '0.45rem 0.85rem', fontSize: '0.75rem', fontWeight: 700, borderRadius: '12px', background: 'rgba(16,185,129,0.15)', color: '#6ee7b7', border: '1px solid rgba(16,185,129,0.3)', cursor: 'pointer' }}>Approve</button>
+              <button disabled={loading} type="button" onClick={() => handleStatusUpdate(b._id, 'cancelled')} style={{ padding: '0.45rem 0.85rem', fontSize: '0.75rem', fontWeight: 700, borderRadius: '12px', background: 'rgba(244,63,94,0.15)', color: '#fca5a5', border: '1px solid rgba(244,63,94,0.3)', cursor: 'pointer' }}>Reject</button>
+            </>
+          )}
+          {side === 'owner' && b.status === 'active' && (
+            <button disabled={loading} type="button" onClick={() => handleStatusUpdate(b._id, 'returned')} style={{ padding: '0.45rem 0.85rem', fontSize: '0.75rem', fontWeight: 700, borderRadius: '12px', background: 'rgba(56,189,248,0.15)', color: '#7dd3fc', border: '1px solid rgba(56,189,248,0.3)', cursor: 'pointer' }}>Mark Returned</button>
+          )}
+          <button type="button" onClick={() => setActiveChat({ ...b, isOwnerView: side === 'owner' })} className="btn-secondary" style={{ padding: '0.45rem 0.85rem', fontSize: '0.8rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem', borderRadius: '12px' }}>
+            <MessageCircle size={14} /> Chat
+          </button>
+          <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', padding: '0.2rem 0.6rem', borderRadius: '10px', background: `${statusColor[b.status]}20`, color: statusColor[b.status], border: `1px solid ${statusColor[b.status]}40` }}>{b.status}</span>
+        </div>
       </div>
     )
   }
@@ -475,6 +520,19 @@ function HistoryTab() {
         {data.asOwner.length === 0 ? <div className="info-card" style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--muted)', fontSize: '0.875rem' }}>No one has booked your listings yet.</div>
           : <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>{data.asOwner.map(b => <BookingRow key={b._id} b={b} side="owner" />)}</div>}
       </section>
+
+      {activeChat && (
+        <ChatModal 
+          booking={activeChat} 
+          onClose={() => {
+            setActiveChat(null)
+            if (chatParam) {
+              searchParams.delete('chat')
+              setSearchParams(searchParams)
+            }
+          }} 
+        />
+      )}
     </div>
   )
 }
@@ -559,8 +617,13 @@ function ProfileTab({ user, setUser }) {
 export default function UserDashboard() {
   const navigate = useNavigate()
   const { logout, user } = useAuth()
+  const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState('home')
   const isVerified = user.isVerified && user.verificationStatus === 'verified'
+
+  useEffect(() => {
+    if (searchParams.get('chat')) setActiveTab('history')
+  }, [searchParams])
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', fontFamily: 'var(--font-sans)', color: 'var(--text)' }}>
@@ -584,6 +647,7 @@ export default function UserDashboard() {
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginLeft: 'auto' }}>
+            <NotificationBell />
             <div className="avatar-badge">{ini(user.name)}</div>
             <button type="button" onClick={() => { logout(); navigate('/login') }} className="btn-secondary" style={{ padding: '0.45rem 0.9rem', fontSize: '0.8rem', fontWeight: 600 }}>
               <LogOut size={14} /> Logout

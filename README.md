@@ -65,3 +65,10 @@ Change them in `Backend/.env` before using this outside local development.
 ## Development OTP note
 
 In non-production mode the backend returns `devOtp` in the register/resend responses so you can test the OTP flow without wiring an email provider yet.
+
+
+Test credentials
+for Admin
+
+Email: admin@rentify.local
+Password: Admin@12345

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Lock, ShieldCheck, Sparkles, Users, Zap } from 'lucide-react'
+import { ArrowRight, Lock, ShieldCheck, Users, Zap } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const highlights = [
@@ -25,12 +25,14 @@ export default function LoginPage() {
     e.preventDefault()
     setError('')
     setSubmitting(true)
+
     try {
       const data = await login(form)
       if (data.user.role === 'admin') {
         navigate('/admin', { replace: true })
         return
       }
+
       navigate(location.state?.from || '/dashboard', { replace: true })
     } catch (err) {
       setError(err.message)
@@ -42,22 +44,20 @@ export default function LoginPage() {
   return (
     <div className="app-shell" style={{ background: 'var(--bg)' }}>
       <div className="page-wrap" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-        {/* Back link */}
         <div style={{ paddingTop: '1.75rem' }}>
           <Link to="/" className="eyebrow" style={{ color: '#a5b4fc', transition: 'color 0.2s' }}>
-            ← Back to Rentify
+            &larr; Back to Rentify
           </Link>
         </div>
 
         <div className="auth-grid">
-          {/* ─── LEFT INFO PANEL ─── */}
           <section className="auth-panel fade-in-up-1" style={{ padding: '2.5rem 2rem' }}>
             <p className="eyebrow" style={{ color: '#a5b4fc' }}>Secure access</p>
             <h1 className="brand-font" style={{ marginTop: '1rem', fontSize: 'clamp(2rem,4vw,2.8rem)', fontWeight: 900, color: '#fff', lineHeight: 1.08, letterSpacing: '-0.03em', maxWidth: '13ch' }}>
               Sign in to your campus rental workspace.
             </h1>
             <p className="body-copy" style={{ marginTop: '1.25rem', maxWidth: '480px' }}>
-              The login flow separates student access and admin review control — you land in the right place automatically.
+              The login flow separates student access and admin review control, so you land in the right place automatically.
             </p>
 
             <div style={{ marginTop: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.625rem' }}>
@@ -77,16 +77,14 @@ export default function LoginPage() {
               ))}
             </div>
 
-            {/* Admin login link */}
             <div className="info-card" style={{ marginTop: '2rem', padding: '1rem 1.125rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
               <p style={{ fontSize: '0.875rem', color: 'var(--muted)' }}>Campus admin?</p>
               <Link to="/admin-login" style={{ fontSize: '0.875rem', fontWeight: 600, color: '#fb7185', display: 'inline-flex', alignItems: 'center', gap: '0.375rem' }}>
-                Admin login →
+                Admin login &rarr;
               </Link>
             </div>
           </section>
 
-          {/* ─── RIGHT FORM PANEL ─── */}
           <section className="auth-panel fade-in-up-2" style={{ padding: '2.5rem 2rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 52, borderRadius: '18px', background: 'rgba(99,102,241,0.14)', color: '#a5b4fc', flexShrink: 0 }}>
@@ -132,7 +130,7 @@ export default function LoginPage() {
               )}
 
               <button type="submit" disabled={submitting} className="btn-primary" style={{ marginTop: '0.5rem', padding: '0.95rem', fontSize: '0.9rem', fontWeight: 700, color: '#fff', width: '100%', opacity: submitting ? 0.7 : 1 }}>
-                <span>{submitting ? 'Signing in…' : 'Sign in'}</span>
+                <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
                 <ArrowRight size={16} />
               </button>
             </form>
@@ -143,8 +141,8 @@ export default function LoginPage() {
                 <Link to="/signup" style={{ color: '#67e8f9', fontWeight: 600 }}>Create one</Link>
               </p>
               <p className="body-copy-muted" style={{ fontSize: '0.8rem' }}>
-                Campus admin?{' '}
-                <Link to="/admin-login" style={{ color: '#fb7185', fontWeight: 600 }}>Login here →</Link>
+                Forgot your password?{' '}
+                <Link to="/forgot-password" style={{ color: '#fbbf24', fontWeight: 600 }}>Reset it here &rarr;</Link>
               </p>
             </div>
           </section>

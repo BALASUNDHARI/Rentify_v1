@@ -320,10 +320,7 @@ export default function ItemDetails() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
-  const [ownerMessage, setOwnerMessage] = useState('')
-  const [messageError, setMessageError] = useState('')
   const [showRentModal, setShowRentModal] = useState(false)
-  const [showChatModal, setShowChatModal] = useState(false)
 
   useEffect(() => {
     let mounted = true
@@ -350,22 +347,6 @@ export default function ItemDetails() {
       mounted = false
     }
   }, [id])
-
-  function handleChatWithOwner() {
-    if (!rental?.owner?.email) {
-      setMessageError('Owner contact is not available for this item yet.')
-      return
-    }
-
-    const trimmed = ownerMessage.trim()
-    const subject = encodeURIComponent(`Rentify enquiry: ${rental.title}`)
-    const body = encodeURIComponent(
-      trimmed || `Hi ${rental.owner.name || 'there'}, I am interested in renting "${rental.title}".`
-    )
-
-    setMessageError('')
-    window.location.href = `mailto:${rental.owner.email}?subject=${subject}&body=${body}`
-  }
 
   if (loading) {
     return (
@@ -467,49 +448,44 @@ export default function ItemDetails() {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1.25rem', alignItems: 'center' }}>
                   <button
                     type="button"
                     onClick={() => setShowRentModal(true)}
                     className="btn-primary"
                     style={{ padding: '0.9rem 1.25rem', fontSize: '0.92rem', fontWeight: 700, color: '#fff' }}
                   >
-                    <Package size={17} /> Rent Now
+                    <Package size={17} /> Request Rental
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowChatModal(true)}
-                    className="btn-secondary"
-                    style={{ padding: '0.9rem 1.25rem', fontSize: '0.92rem', fontWeight: 700 }}
-                  >
-                    <MessageCircle size={17} /> Chat with Owner
-                  </button>
+                  <p style={{ fontSize: '0.84rem', color: 'var(--muted)', marginLeft: '0.5rem' }}>
+                    Anonymized chat opens upon request.
+                  </p>
                 </div>
               </div>
 
               <div className="dashboard-card" style={{ padding: '1.25rem 1.35rem' }}>
                 <p className="eyebrow" style={{ color: '#a5b4fc' }}>Owner</p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.95rem', marginTop: '0.8rem' }}>
-                  <div className="avatar-badge" style={{ width: 52, height: 52, fontSize: '1rem' }}>{ini(rental.owner?.name)}</div>
+                  <div className="avatar-badge" style={{ width: 52, height: 52, fontSize: '1rem', background: 'rgba(255,255,255,0.08)' }}><CircleUserRound size={22} style={{ color: '#a5b4fc' }} /></div>
                   <div style={{ minWidth: 0 }}>
-                    <p style={{ fontSize: '1rem', fontWeight: 700, color: '#fff' }}>{rental.owner?.name || 'Campus owner'}</p>
-                    <p style={{ fontSize: '0.86rem', color: 'var(--muted)' }}>{rental.owner?.email || 'Email hidden'}</p>
+                    <p style={{ fontSize: '1rem', fontWeight: 700, color: '#fff' }}>Protected ID</p>
+                    <p style={{ fontSize: '0.86rem', color: 'var(--muted)' }}>Identities hidden until booking</p>
                   </div>
                 </div>
 
                 <div style={{ marginTop: '1rem', display: 'grid', gap: '0.75rem' }}>
                   <div className="info-card" style={{ padding: '0.95rem 1rem', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                    <CircleUserRound size={18} style={{ color: '#67e8f9', flexShrink: 0 }} />
+                    <CircleUserRound size={18} style={{ color: '#6ee7b7', flexShrink: 0 }} />
                     <div>
-                      <p style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>Owner status</p>
-                      <p style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>Verified campus member</p>
+                      <p style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>Verification</p>
+                      <p style={{ fontSize: '0.88rem', fontWeight: 700, color: '#6ee7b7' }}>Verified campus member</p>
                     </div>
                   </div>
                   <div className="info-card" style={{ padding: '0.95rem 1rem', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                    <Mail size={18} style={{ color: '#67e8f9', flexShrink: 0 }} />
+                    <MessageCircle size={18} style={{ color: '#a5b4fc', flexShrink: 0 }} />
                     <div>
-                      <p style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>Best contact</p>
-                      <p style={{ fontSize: '0.88rem', fontWeight: 700, color: '#fff' }}>{rental.owner?.email || 'Not shared yet'}</p>
+                      <p style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>Communication</p>
+                      <p style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fff' }}>Secure via Dashboard Chat</p>
                     </div>
                   </div>
                 </div>
@@ -534,47 +510,6 @@ export default function ItemDetails() {
         </ModalShell>
       )}
 
-      {showChatModal && (
-        <ModalShell
-          title="Chat with Owner"
-          subtitle="Write your message and we will open your email app with it ready to send."
-          onClose={() => setShowChatModal(false)}
-        >
-          <section style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div className="info-card" style={{ padding: '1rem 1.1rem' }}>
-              <p style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.16em', color: '#67e8f9' }}>Owner email</p>
-              <p style={{ marginTop: '0.4rem', fontSize: '0.96rem', fontWeight: 700, color: '#fff' }}>{rental.owner?.email || 'Not available'}</p>
-            </div>
-
-            <label style={{ display: 'block' }}>
-              <span className="form-label">Your Message</span>
-              <div className="form-shell" style={{ alignItems: 'flex-start', paddingTop: '0.6rem', paddingBottom: '0.6rem' }}>
-                <textarea
-                  className="input-plain"
-                  rows={6}
-                  value={ownerMessage}
-                  onChange={event => setOwnerMessage(event.target.value)}
-                  placeholder={`Hi ${rental.owner?.name || 'there'}, is this item available for pickup this week?`}
-                  style={{ resize: 'vertical', minHeight: 132, padding: 0 }}
-                />
-              </div>
-            </label>
-
-            {messageError && <div className="status-banner status-rose" style={{ fontSize: '0.88rem', color: '#fca5a5' }}>{messageError}</div>}
-
-            <button
-              type="button"
-              onClick={handleChatWithOwner}
-              disabled={isOwner}
-              className="btn-secondary"
-              style={{ padding: '0.95rem 1.25rem', fontSize: '0.92rem', fontWeight: 700, opacity: isOwner ? 0.6 : 1 }}
-            >
-              <Mail size={17} />
-              {isOwner ? 'This is your listing' : 'Chat with Owner'}
-            </button>
-          </section>
-        </ModalShell>
-      )}
     </div>
   )
 }

@@ -15,8 +15,13 @@ async function listRentals(req, res) {
     // (isAvailable is an owner-side toggle for display purposes; status controls actual availability)
     const filter = { status: 'active' }
 
-    // Exclude own listings from Home feed
-    if (req.user) filter.owner = { $ne: req.user._id }
+    // Exclude own listings from Home feed and enforce domain isolation
+    if (req.user) {
+      filter.owner = { $ne: req.user._id }
+      if (req.user.campusDomain) {
+        filter.campusDomain = req.user.campusDomain
+      }
+    }
 
     if (category && category !== 'All') filter.category = category
     if (search) {

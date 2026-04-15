@@ -14,7 +14,6 @@ export default function SignupPage() {
   const { register } = useAuth()
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
-  const [devOtp, setDevOtp] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
   function update(field) {
@@ -25,10 +24,10 @@ export default function SignupPage() {
     e.preventDefault()
     setError('')
     setSubmitting(true)
+
     try {
       const data = await register(form)
-      setDevOtp(data.devOtp || '')
-      navigate('/verify', { state: { email: data.user.email, devOtp: data.devOtp || '' } })
+      navigate('/verify', { state: { email: data.user.email } })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -40,11 +39,10 @@ export default function SignupPage() {
     <div className="app-shell" style={{ background: 'var(--bg)' }}>
       <div className="page-wrap" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <div style={{ paddingTop: '1.75rem' }}>
-          <Link to="/" className="eyebrow" style={{ color: '#a5b4fc' }}>← Back to Rentify</Link>
+          <Link to="/" className="eyebrow" style={{ color: '#a5b4fc' }}>&larr; Back to Rentify</Link>
         </div>
 
         <div className="auth-grid">
-          {/* ─── LEFT INFO PANEL ─── */}
           <section className="auth-panel fade-in-up-1" style={{ padding: '2.5rem 2rem' }}>
             <p className="eyebrow" style={{ color: '#d946ef' }}>Campus onboarding</p>
             <h1 className="brand-font" style={{ marginTop: '1rem', fontSize: 'clamp(2rem,4vw,2.8rem)', fontWeight: 900, color: '#fff', lineHeight: 1.08, letterSpacing: '-0.03em', maxWidth: '14ch' }}>
@@ -69,7 +67,6 @@ export default function SignupPage() {
             </div>
           </section>
 
-          {/* ─── RIGHT FORM PANEL ─── */}
           <section className="auth-panel fade-in-up-2" style={{ padding: '2.5rem 2rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 52, borderRadius: '18px', background: 'rgba(217,70,239,0.14)', color: '#f0abfc', flexShrink: 0 }}>
@@ -106,15 +103,9 @@ export default function SignupPage() {
               {error && (
                 <div className="status-banner status-rose" style={{ fontSize: '0.875rem', color: '#fca5a5' }}>{error}</div>
               )}
-              {devOtp && (
-                <div className="status-banner status-amber" style={{ fontSize: '0.875rem', color: '#fde68a', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                  <Sparkles size={15} style={{ flexShrink: 0 }} />
-                  Dev OTP: <strong>{devOtp}</strong>
-                </div>
-              )}
 
               <button type="submit" disabled={submitting} className="btn-primary" style={{ marginTop: '0.5rem', padding: '0.95rem', fontSize: '0.9rem', fontWeight: 700, color: '#fff', width: '100%', opacity: submitting ? 0.7 : 1 }}>
-                <span>{submitting ? 'Creating account…' : 'Create account'}</span>
+                <span>{submitting ? 'Creating account...' : 'Create account'}</span>
                 <ArrowRight size={16} />
               </button>
             </form>
@@ -122,7 +113,7 @@ export default function SignupPage() {
             <div className="info-card" style={{ marginTop: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem' }}>
               <Sparkles size={16} style={{ color: '#a5b4fc', flexShrink: 0 }} />
               <p className="body-copy-muted" style={{ fontSize: '0.82rem' }}>
-                After signup, you'll verify your campus inbox via OTP before entering admin review.
+                After signup, check your inbox for the verification OTP before entering admin review.
               </p>
             </div>
 

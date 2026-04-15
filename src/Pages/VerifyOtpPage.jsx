@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { CheckCircle2, MailCheck, RefreshCcw, Shield, ShieldCheck, Sparkles } from 'lucide-react'
+import { CheckCircle2, MailCheck, RefreshCcw, Shield, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const verifySteps = [
@@ -15,7 +15,6 @@ export default function VerifyOtpPage() {
   const { pendingEmail, resendOtp, verifyOtp } = useAuth()
   const [email, setEmail] = useState(location.state?.email || pendingEmail || '')
   const [otp, setOtp] = useState('')
-  const [devOtp, setDevOtp] = useState(location.state?.devOtp || '')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -23,33 +22,45 @@ export default function VerifyOtpPage() {
   const canSubmit = useMemo(() => email.trim() && otp.trim().length >= 6, [email, otp])
 
   async function handleVerify(e) {
-    e.preventDefault(); setError(''); setMessage(''); setSubmitting(true)
+    e.preventDefault()
+    setError('')
+    setMessage('')
+    setSubmitting(true)
+
     try {
       const data = await verifyOtp({ email, otp })
       setMessage(data.message)
       navigate(data.user.role === 'admin' ? '/admin' : '/dashboard', { replace: true })
-    } catch (err) { setError(err.message) }
-    finally { setSubmitting(false) }
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   async function handleResend() {
-    setError(''); setMessage(''); setResending(true)
+    setError('')
+    setMessage('')
+    setResending(true)
+
     try {
       const data = await resendOtp(email)
-      setMessage(data.message); setDevOtp(data.devOtp || '')
-    } catch (err) { setError(err.message) }
-    finally { setResending(false) }
+      setMessage(data.message)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setResending(false)
+    }
   }
 
   return (
     <div className="app-shell" style={{ background: 'var(--bg)' }}>
       <div className="page-wrap" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <div style={{ paddingTop: '1.75rem' }}>
-          <Link to="/" className="eyebrow" style={{ color: '#a5b4fc' }}>← Back to Rentify</Link>
+          <Link to="/" className="eyebrow" style={{ color: '#a5b4fc' }}>&larr; Back to Rentify</Link>
         </div>
 
         <div className="auth-grid">
-          {/* ─── LEFT INFO PANEL ─── */}
           <section className="auth-panel fade-in-up-1" style={{ padding: '2.5rem 2rem' }}>
             <p className="eyebrow" style={{ color: '#6ee7b7' }}>Campus verification</p>
             <h1 className="brand-font" style={{ marginTop: '1rem', fontSize: 'clamp(2rem,4vw,2.8rem)', fontWeight: 900, color: '#fff', lineHeight: 1.08, letterSpacing: '-0.03em', maxWidth: '13ch' }}>
@@ -81,7 +92,6 @@ export default function VerifyOtpPage() {
             </div>
           </section>
 
-          {/* ─── RIGHT FORM PANEL ─── */}
           <section className="auth-panel fade-in-up-2" style={{ padding: '2.5rem 2rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 52, height: 52, borderRadius: '18px', background: 'rgba(16,185,129,0.14)', color: '#6ee7b7', flexShrink: 0 }}>
@@ -120,20 +130,14 @@ export default function VerifyOtpPage() {
 
               {message && <div className="status-banner status-emerald" style={{ fontSize: '0.875rem', color: '#a7f3d0' }}>{message}</div>}
               {error && <div className="status-banner status-rose" style={{ fontSize: '0.875rem', color: '#fca5a5' }}>{error}</div>}
-              {devOtp && (
-                <div className="status-banner status-amber" style={{ fontSize: '0.875rem', color: '#fde68a', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                  <Sparkles size={15} style={{ flexShrink: 0 }} />
-                  Dev OTP preview: <strong>{devOtp}</strong>
-                </div>
-              )}
 
               <div style={{ display: 'grid', gap: '0.75rem', gridTemplateColumns: '1fr auto' }}>
                 <button type="submit" disabled={!canSubmit || submitting} className="btn-primary" style={{ padding: '0.9rem', fontSize: '0.9rem', fontWeight: 700, color: '#fff', opacity: (!canSubmit || submitting) ? 0.6 : 1 }}>
-                  {submitting ? 'Verifying…' : 'Verify account'}
+                  {submitting ? 'Verifying...' : 'Verify account'}
                 </button>
                 <button type="button" onClick={handleResend} disabled={!email || resending} className="btn-secondary" style={{ padding: '0.9rem 1.25rem', fontSize: '0.875rem', fontWeight: 600, opacity: (!email || resending) ? 0.6 : 1 }}>
                   <RefreshCcw size={15} />
-                  {resending ? 'Sending…' : 'Resend'}
+                  {resending ? 'Sending...' : 'Resend'}
                 </button>
               </div>
             </form>
